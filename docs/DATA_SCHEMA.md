@@ -5,10 +5,22 @@ The clinical dataset is not distributed. Authorized users must construct a table
 | Field | Meaning |
 |---|---|
 | `Date_of_surgery` | Parseable operation date used to derive calendar-year environments. |
-| `Surgeon` | De-identified categorical surgeon environment. |
+| `Surgeon` | De-identified integer surgeon code. |
 | `Missingctimage` | `1` when research CT images or structured CT phenotype are unavailable; these records are outside the high-dimensional CT analysis. |
 | `Bentall_mechanic_valve` | Recorded mechanical-valve Bentall indicator. |
 | `Bentall_bio_valve` | Recorded biological-valve Bentall indicator. |
+
+The three-task audit also requires these binary fields:
+
+- `Totalarch_fourbranch`, `Totalarch_island`: restrict the arch comparison to
+  records with either flag and use four-branch as the positive class.
+- `CABG_for_dissection`, `CABG_for_CAD`, `Salvage_CABG_after_declamp`, `CABG`:
+  either indication defines a positive, including dual indication/salvage flags.
+  Exclude salvage-only and unclassified CABG records. The legacy identifier
+  `Planned_CABG` does not establish when the decision was made.
+
+Verify flags before analysis: missing procedure flags are treated as zero.
+Do not supply `Row_ID`; the scripts generate it locally.
 
 The primary historical-decision label is derived as the logical OR of the two Bentall indicators. It is not an outcome and must not be interpreted as optimal treatment.
 

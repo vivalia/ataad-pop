@@ -15,6 +15,11 @@
 
 ## Recommended run order
 
+For the exploratory comparison follow the [three-task audit](FIGURE2_TASK_AUDIT.md).
+For frozen validation and supporting analyses use an authorized private output
+directory. Install the benchmark extra before running the LightGBM comparison:
+`python -m pip install -e '.[benchmark]'`.
+
 ```bash
 python analysis/v2_jbhi_formal_validation.py --mode formal --schemes both \
   --data /secure/path/TAAD.xlsx --feature-metadata config/feature_metadata.csv \
@@ -38,7 +43,9 @@ ATAAD_POP_OUTPUT_ROOT=/secure/path/analysis-output \
 python analysis/v2_jbhi_domain_ablation.py
 ```
 
-Generated artifacts live under the selected output root and are ignored by Git. The public `results/aggregated/` directory contains only summary tables suitable for disclosure.
+Keep the selected output root outside the repository. Formal runs write
+case-level predictions. Only reviewed aggregate tables belong in
+`results/aggregated/`.
 
 ## Expected-data boundary
 

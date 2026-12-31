@@ -20,9 +20,8 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.experimental import enable_iterative_imputer  # noqa: F401
 from sklearn.impute import IterativeImputer
 from sklearn.linear_model import BayesianRidge, LogisticRegression
-from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
+from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.preprocessing import StandardScaler
-
 from v2_jbhi_formal_validation import (
     FIXED_C,
     N_NEAREST_FEATURES,
@@ -38,7 +37,6 @@ from v2_jbhi_formal_validation import (
     restore_observed_and_project,
     select_fold_features,
 )
-
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 PROJECT = Path(os.environ.get("ATAAD_POP_OUTPUT_ROOT", REPOSITORY))
@@ -257,7 +255,7 @@ def run_stress_tests() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
                 "Scenario": scenario,
                 **metrics,
             })
-            for row_id, truth, p in zip(test["Row_ID"], y_test, probability):
+            for row_id, truth, p in zip(test["Row_ID"], y_test, probability, strict=False):
                 prediction_rows.append({
                     "Fold": fold,
                     "Environment": environment,

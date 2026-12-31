@@ -12,8 +12,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 PROJECT = Path(os.environ.get("ATAAD_POP_OUTPUT_ROOT", Path(__file__).resolve().parents[1]))
 OUT = PROJECT / "artifacts" / "figures"

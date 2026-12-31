@@ -20,9 +20,9 @@ import math
 import os
 import time
 import warnings
-from datetime import datetime, timezone
+from collections.abc import Iterable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterable, Sequence
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/ataad_jbhi_matplotlib")
 
@@ -46,7 +46,6 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
-
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 RAW_XLSX = Path(os.environ.get("ATAAD_POP_DATA", REPOSITORY / "data" / "TAAD_new1.xlsx"))
@@ -472,7 +471,7 @@ def run_outer_validation(
                 model_train_oof_predictions[model_name].append(
                     inner_oof_probabilities(x_train_model, y_train, seed + 31)
                 )
-                for row_id, truth, probability in zip(test["Row_ID"], y_test, probabilities):
+                for row_id, truth, probability in zip(test["Row_ID"], y_test, probabilities, strict=False):
                     mi_prediction_rows.append({
                         "Scheme": scheme,
                         "Fold": fold,
@@ -483,7 +482,7 @@ def run_outer_validation(
                         "Y": int(truth),
                         "P": float(probability),
                     })
-                for feature, coefficient in zip(feature_names, coefficients):
+                for feature, coefficient in zip(feature_names, coefficients, strict=False):
                     coefficient_rows.append({
                         "Scheme": scheme,
                         "Fold": fold,
@@ -534,7 +533,7 @@ def run_outer_validation(
                 **metrics,
             })
             for local_row, probability, probability_raw, mi_sd in zip(
-                test.itertuples(index=False), pooled_probability, pooled_probability_raw, between_mi_sd
+                test.itertuples(index=False), pooled_probability, pooled_probability_raw, between_mi_sd, strict=False
             ):
                 prediction_rows.append({
                     "Scheme": scheme,
@@ -647,7 +646,7 @@ def selective_performance(
             random_aurocs = []
             for _ in range(random_repeats):
                 selected_parts = []
-                for environment, environment_data in model_data.groupby("Environment"):
+                for _, environment_data in model_data.groupby("Environment"):
                     n_selected = max(1, int(math.floor(len(environment_data) * coverage)))
                     choices = rng.choice(environment_data.index.to_numpy(), size=n_selected, replace=False)
                     selected_parts.append(environment_data.loc[choices])
@@ -989,7 +988,7 @@ def main() -> None:
 
     write_report(paths, args.mode, raw, pooled_ci, fold_metrics, selective, diagnostics)
     manifest = {
-        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "created_utc": datetime.now(UTC).isoformat(),
         "mode": args.mode,
         "schemes": args.schemes,
         "source_file": str(RAW_XLSX),

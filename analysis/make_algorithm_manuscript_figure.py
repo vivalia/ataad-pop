@@ -15,7 +15,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-
 PROJECT = Path(os.environ.get("ATAAD_POP_OUTPUT_ROOT", Path(__file__).resolve().parents[1]))
 BENCHMARK = (
     PROJECT
@@ -105,7 +104,7 @@ def make_figure(metrics: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(7.2, 3.7), constrained_layout=True)
     y = np.arange(len(data))
     colors = ["#173F5F" if a == "L2_logistic_reproduction" else "#2F80A8" for a in data["Algorithm"]]
-    for yi, (_, row), color in zip(y, data.iterrows(), colors):
+    for yi, (_, row), color in zip(y, data.iterrows(), colors, strict=False):
         ax.errorbar(
             row["Estimate"],
             yi,
@@ -129,7 +128,7 @@ def make_figure(metrics: pd.DataFrame) -> None:
         linewidth=0.8,
         zorder=3,
     )
-    for yi, row in zip(y, data.itertuples(index=False)):
+    for yi, row in zip(y, data.itertuples(index=False), strict=False):
         ax.text(
             row.CI_upper + 0.003,
             yi,

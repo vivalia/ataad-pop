@@ -7,10 +7,10 @@ formal Bentall-only validation.  It separates strictly preoperative phenotype
 
 * Bentall (candidate transportable decision phenotype),
 * four-branch total-arch reconstruction (practice-shift shortcut case), and
-* planned CABG (rare-task negative control).
+* indication-coded CABG (rare-task comparison).
 
-All preprocessing and regularisation selection are fitted inside each outer
-fold.  Surgeon and year are audit-only context variables and are never part of
+The exploratory feature list is fixed before splitting. Imputation, scaling
+and penalty selection use outer training data. Surgeon and year are never part of
 the final patient-phenotype score.
 """
 
@@ -401,6 +401,30 @@ def prevalence_tables(raw: pd.DataFrame) -> None:
     pd.DataFrame(by_year).to_csv(TABLES / "task_prevalence_by_year.csv", index=False)
 
 
+def decompose_concordance(frame: pd.DataFrame) -> pd.DataFrame:
+    """Partition positive-negative pairs by surgeon, giving tied scores half credit."""
+    def counts(group):
+        events = int(group["Y"].sum())
+        pairs = events * (len(group) - events)
+        credit = pairs * roc_auc_score(group["Y"], group["P"]) if pairs else 0
+        return pairs, round(2 * credit) / 2
+
+    total, credit = counts(frame)
+    same, hits = 0, 0.0
+    for _, group in frame.groupby("Surgeon"):
+        n, score = counts(group)
+        same += n
+        hits += score
+    return pd.DataFrame([
+        {"Pair_type": label, "Pairs": n, "Fraction": n / total if total else np.nan,
+         "Concordance": score / n if n else np.nan}
+        for label, n, score in (
+            ("Within", same, hits), ("Between", total - same, credit - hits),
+            ("Pooled", total, credit),
+        )
+    ])
+
+
 def channel_validation(
     raw: pd.DataFrame,
     phenotype_features: list[str],
@@ -442,6 +466,14 @@ def channel_validation(
             **safe_metrics(group["Y"], group["P"]),
         })
     pooled = pd.DataFrame(pooled_rows)
+    loso = prediction_frame.loc[
+        prediction_frame["Scheme"].eq("LEAVE_ONE_SURGEON_OUT")
+        & prediction_frame["Model"].eq("Phenotype_only")
+    ]
+    pd.concat([
+        decompose_concordance(group).assign(Task=task)
+        for task, group in loso.groupby("Task")
+    ], ignore_index=True).to_csv(TABLES / "loso_pair_concordance.csv", index=False)
     if os.environ.get("ATAAD_POP_SAVE_CASE_PREDICTIONS") == "1":
         PREDICTIONS.mkdir(parents=True, exist_ok=True)
         prediction_frame.to_csv(PREDICTIONS / "channel_model_out_of_fold_predictions.csv", index=False)
@@ -495,9 +527,8 @@ def write_report(raw: pd.DataFrame, pooled: pd.DataFrame) -> None:
             )
     lines += [
         "",
-        "Interpretation is task-specific: Bentall proceeds to formal transport validation; "
-        "four-branch reconstruction is retained as a practice-shortcut case; planned CABG "
-        "is retained as a rare-task negative control.",
+        "Planned_CABG denotes an indication proxy, not adjudicated decision timing. "
+        "See loso_pair_concordance.csv for within- and between-surgeon comparisons.",
     ]
     (REPORTS / "task_channel_audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

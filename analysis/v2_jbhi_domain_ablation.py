@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import time
 import warnings
@@ -32,14 +31,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+import v2_jbhi_formal_validation as core
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.experimental import enable_iterative_imputer  # noqa: F401
 from sklearn.impute import IterativeImputer
 from sklearn.linear_model import BayesianRidge
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
-
-import v2_jbhi_formal_validation as core
-
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 PROJECT = Path(os.environ.get("ATAAD_POP_OUTPUT_ROOT", REPOSITORY))
@@ -219,7 +216,7 @@ def run_variant(spec: dict[str, object]) -> tuple[pd.DataFrame, pd.DataFrame, pd
             }
         )
         for row, truth, probability, probability_raw, uncertainty in zip(
-            test.itertuples(index=False), y_test, pooled, pooled_raw, mi_sd
+            test.itertuples(index=False), y_test, pooled, pooled_raw, mi_sd, strict=False
         ):
             prediction_rows.append(
                 {

@@ -40,7 +40,6 @@ from sklearn.metrics import average_precision_score, brier_score_loss, log_loss,
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
-
 REPOSITORY = Path(__file__).resolve().parents[1]
 PROJECT = Path(os.environ.get("ATAAD_POP_OUTPUT_ROOT", REPOSITORY))
 FORMAL = PROJECT / "artifacts" / "formal_validation" / "formal"
@@ -49,7 +48,6 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import v2_jbhi_formal_validation as frozen  # noqa: E402
-
 
 SEED = frozen.SEED
 N_BOOTSTRAP = 2000
@@ -321,7 +319,7 @@ def run_benchmark(
                 y_test,
                 probability,
                 raw_probability,
-                between_mi_sd,
+                between_mi_sd, strict=False,
             ):
                 prediction_rows.append({
                     "Fold": int(split["Fold"]),

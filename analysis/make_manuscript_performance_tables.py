@@ -9,7 +9,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 PROJECT = Path(os.environ.get("ATAAD_POP_OUTPUT_ROOT", Path(__file__).resolve().parents[1]))
 FORMAL = PROJECT / "artifacts" / "formal_validation" / "formal"
 OUT = PROJECT / "artifacts" / "tables"

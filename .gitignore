@@ -1,6 +1,5 @@
 # Clinical data and patient-level outputs (never commit)
 data/**
-!data/README.md
 artifacts/**
 predictions/**
 outputs/**

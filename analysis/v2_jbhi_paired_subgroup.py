@@ -25,7 +25,6 @@ import seaborn as sns
 from scipy.optimize import minimize
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
 
-
 REPOSITORY = Path(__file__).resolve().parents[1]
 PROJECT = Path(os.environ.get("ATAAD_POP_OUTPUT_ROOT", REPOSITORY))
 FORMAL = PROJECT / "artifacts" / "formal_validation" / "formal"

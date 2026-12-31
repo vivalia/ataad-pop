@@ -18,7 +18,7 @@ DIRECT_IDENTIFIER_COLUMNS = {
     "email",
     "address",
 }
-PATIENT_LEVEL_COLUMNS = {"row_id", "patient_id", "prediction", "predicted_probability"}
+PATIENT_LEVEL_COLUMNS = {"row_id", "patient_id", "date_of_surgery", "prediction", "predicted_probability"}
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ def scan_public_tree(root: Path) -> list[PrivacyFinding]:
             patient_outputs = sorted(header.intersection(PATIENT_LEVEL_COLUMNS))
             if identifiers:
                 findings.append(PrivacyFinding(relative, f"direct identifiers: {identifiers}"))
-            if len(patient_outputs) >= 2:
+            if patient_outputs:
                 findings.append(
                     PrivacyFinding(relative, f"probable patient-level table: {patient_outputs}")
                 )
